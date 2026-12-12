@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AllYouNeed.com — Curated Web, AI & Media Directory</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #FAFAFA; color: #0F172A; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-tight">AYN</div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">AllYouNeed<span class="text-indigo-600">.com</span></span>
+      </a>
+
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-md">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input id="searchInput" type="text" placeholder="Search sites, AI tools, anime, apps..." class="w-full pl-10 pr-14 py-2 text-sm bg-slate-100/80 border border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 rounded-xl outline-none transition" />
+        <kbd class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded">⌘K</kbd>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <button onclick="toggleModal(true)" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 px-3 py-2 rounded-lg transition">
+          + Submit Site
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Minimalist Hero -->
+  <section class="bg-white border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+      <div class="max-w-2xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 mb-3">Curated Resource Index</p>
+        <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.15]">
+          Everything useful on the web, organized cleanly.
+        </h1>
+        <p class="mt-4 text-base text-slate-600 leading-relaxed">
+          Instant access to streaming platforms, anime, manga, live sports, free &amp; paid software, mobile apps, PC utilities, and over 400 AI tools.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-6 text-sm text-slate-500">
+          <div><strong id="totalCount" class="text-slate-900 font-semibold">0</strong> Indexed Resources</div>
+          <div class="w-1 h-1 rounded-full bg-slate-300"></div>
+          <div><strong id="catCount" class="text-slate-900 font-semibold">0</strong> Categories</div>
+          <div class="w-1 h-1 rounded-full bg-slate-300"></div>
+          <div>Updated for 2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+    
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="lg:w-64 shrink-0">
+      <div class="lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Categories</span>
+          <button id="resetBtn" onclick="selectCategory('ALL')" class="text-xs font-medium text-indigo-600 hover:underline hidden">Show All</button>
+        </div>
+        <nav id="categoryNav" class="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto"></nav>
+      </div>
+    </aside>
+
+    <!-- Directory Content -->
+    <div class="flex-1 min-w-0">
+      <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-12 text-center">
+        <p class="text-slate-900 font-semibold">No matching sites found</p>
+        <p class="text-sm text-slate-500 mt-1">Try a different keyword or clear your active filter.</p>
+        <button onclick="clearSearch()" class="mt-4 text-xs font-medium bg-slate-900 text-white px-4 py-2 rounded-lg hover:bg-slate-800 transition">Reset Filters</button>
+      </div>
+      <div id="directoryContainer" class="space-y-10"></div>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="font-medium text-slate-700">AllYouNeed.com — Independent Web Index</div>
+      <p class="text-center sm:text-right">Curated links for discovery only. No files, media, or streams are hosted on this server.</p>
+    </div>
+  </footer>
+
+  <!-- Submit Site Modal -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-slate-900">Submit a Resource</h3>
+        <button onclick="toggleModal(false)" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+      </div>
+      <form onsubmit="handleCustomAdd(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Site / Tool Name</label>
+          <input id="newSiteName" required type="text" placeholder="e.g., Notion" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">URL (optional)</label>
+          <input id="newSiteUrl" type="text" placeholder="notion.so" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+          <select id="newSiteCat" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg outline-none focus:border-indigo-500 bg-white"></select>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="toggleModal(false)" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-medium bg-slate-900 text-white rounded-lg hover:bg-slate-800">Add to Directory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DIRECTORY_DATA = [
+      {
+        category: "Movies & Shows",
+        items: [
+          { name: "1Shows", url: "1shows.org" }, { name: "1FLEX", url: "1flex.org" },
+          { name: "ShuttleTV", url: "shuttletv.su" }, { name: "CINEHD", url: "cinehd.vc" },
+          { name: "DESICINEMAS.PK", url: "desicinemas.pk" }, { name: "BOLLYFLIX", url: "new1.bollyflix.tours" },
+          { name: "VEGAMOVIES", url: "vegamovies.market" }, { name: "MOVIESMOD", url: "moviesmod.free" },
+          { name: "MOVIES4U", url: "movies4u.kg" }, { name: "Movies Bazar", url: "moviesbazar.su" },
+          { name: "HDHUB4U", url: "hdhub4u.bi" }, { name: "FilmyFly", url: "filmyfly.bingo" },
+          { name: "CineLite", url: "cinelite.st" }, { name: "Primeflix", url: "primeflix.to" },
+          { name: "ONLYFLIX", url: "onlyflix.to" }, { name: "LEMOVIE", url: "lemovie.site" },
+          { name: "Bingr", url: "bingr.st" }, { name: "Atlantic", url: "atlantic.bz" },
+          { name: "Cinejoy", url: "cinejoy.pk" }
+        ]
+      },
+      {
+        category: "Anime",
+        items: [
+          { name: "YENIME", url: "yenime.net" }, { name: "ENMA", url: "enma.lol" },
+          { name: "ANIMETSU", url: "animetsu.site" }, { name: "Anishows", url: "anishows.org" },
+          { name: "KAA (KickAssAnime)", url: "kaa.lt" }, { name: "ANIME TV+", url: "animetvplus.xyz" },
+          { name: "anikoto", url: "anikototv.to" }, { name: "JUST anime", url: "justanime.to" },
+          { name: "h!anime", url: "hianime.st" }, { name: "FLIXANI", url: "flixani.studio" },
+          { name: "AnimeSalt", url: "animesalt.link" }, { name: "SENPAIFLIX", url: "senpaiflix.fun" },
+          { name: "watchanimex", url: "watchanimex.me" }, { name: "aniwave", url: "aniwaves.ru" },
+          { name: "AnimeRulz", url: "animerulz.co.in" }, { name: "anime play", url: "dub.animeplay.icu" },
+          { name: "GOGO ANIME", url: "anitaku.io" }, { name: "ANIMEWORLD", url: "watchanimeworld.one" },
+          { name: "TOONWORLD4ALL", url: "toonworld4all.me" }, { name: "DESI DUB ANIME", url: "desidubanime.me" },
+          { name: "AnimeLok", url: "animelok.cc" }, { name: "Rare Animes India", url: "rareanimes.foo" },
+          { name: "Kartoons", url: "kartoons.to" }
+        ]
+      },
+      {
+        category: "Manga & Comics",
+        items: [
+          { name: "MangaBall", url: "mangaball.net" }, { name: "ComicK", url: "comick.dev" },
+          { name: "QToon", url: "qtoon.org" }, { name: "WEEB CENTRAL", url: "weebcentral.com" },
+          { name: "KING OF SHOJO", url: "kingofshojo.com" }, { name: "WEBTOON", url: "webtoons.com" },
+          { name: "ANIREADS", url: "anireads.cc" }, { name: "MangaFire.to", url: "mangafire.to" },
+          { name: "Asura Scans", url: "asurascans.com" }, { name: "MangaKakalot", url: "mangagoku.com" },
+          { name: "MangaBuddy", url: "mangabuddy1.co.uk" }, { name: "READ COMIC ONLINE", url: "readcomicsonline.ru" },
+          { name: "MangaHub", url: "mangahub.io" }, { name: "ALL MANGA", url: "allmanga.to" },
+          { name: "Manga Katana", url: "mangakatana.com" }, { name: "ATSUMARU", url: "atsu.moe" },
+          { name: "COMIX", url: "comix.to" }
+        ]
+      },
+      {
+        category: "Live TV & Sports",
+        items: [
+          { name: "CINEVID", url: "cinevid.st" }, { name: "FANCODE", url: "fancode.com" },
+          { name: "ON DEMAND", url: "ondemand.st" }, { name: "STREAMEAST", url: "thestreameast.top" },
+          { name: "BHOOM TV", url: "bhoomtv.me" }, { name: "Stmify", url: "stmify.com" },
+          { name: "FAMELACK", url: "famelack.com" }, { name: "Public IPTV", url: "publiciptv.com" },
+          { name: "SPORT+", url: "en97.sportplus.watch" }, { name: "STREAM KING", url: "streameastnow.net" },
+          { name: "DADDYLIVE", url: "thedaddy.li" }, { name: "Streamed", url: "streamed.pk" },
+          { name: "TheTVApp", url: "thetvapp.plus" }, { name: "NTV", url: "ntv.cx" },
+          { name: "sportsurge", url: "v2.sportsurge.net" }, { name: "ppv.to", url: "ppv.st" },
+          { name: "Sports", url: "sportsbite.org" }, { name: "STREAMEAST/", url: "streameast.cool" },
+          { name: "FreeTV Garden", url: "freetvgarden.com" }, { name: "GOALZEN", url: "goalzen.site" }
+        ]
+      },
+      {
+        category: "Paid Streaming",
+        items: [
+          { name: "NETFLIX", url: "netflix.com" }, { name: "Disney+ Hotstar", url: "hotstar.com" },
+          { name: "Max", url: "hbomax.com" }, { name: "Apple TV+", url: "tv.apple.com" },
+          { name: "Prime Video", url: "primevideo.com" }, { name: "Crunchyroll", url: "crunchyroll.com" },
+          { name: "Peacock", url: "peacocktv.com" }, { name: "SHUDDER", url: "shudder.com" },
+          { name: "Hulu", url: "hulu.com" }, { name: "Paramount+", url: "paramountplus.com" },
+          { name: "MGM+", url: "mgmplus.com" }, { name: "AMC+", url: "amcplus.com" }
+        ]
+      },
+      {
+        category: "Mobile Applications",
+        items: [
+          { name: "NETMIRROR", url: "netmirror.gg" }, { name: "MovieBox", url: "moviesbox.com.co" },
+          { name: "PIKASHOW", url: "pikashowtv.in" }, { name: "PlayTorrio", url: "playtorrio.pages.dev" },
+          { name: "YouCine", url: "youcineapkpro.com" }, { name: "OnStream", url: "onstreamapks.app" },
+          { name: "VyseTV", url: "vysetv.cc" }, { name: "BeeTV", url: "beetvs.com.co" },
+          { name: "HDOBOX", url: "hdobox.net" }, { name: "MobiFlix", url: "mobiflix.net" },
+          { name: "PlayFy", url: "playfy.live" }, { name: "UVO tv", url: "uvotv.com" },
+          { name: "AniVortex" }
+        ]
+      },
+      {
+        category: "PC Applications & Tools",
+        items: [
+          { name: "FileCR", url: "filecr.com" }, { name: "Ninite", url: "ninite.com" },
+          { name: "OBS Studio", url: "obsproject.com" }, { name: "VLC Media Player", url: "videolan.org" },
+          { name: "7-Zip", url: "7-zip.org" }, { name: "HandBrake", url: "handbrake.fr" },
+          { name: "ShareX", url: "getsharex.com" }, { name: "Everything Search", url: "voidtools.com" },
+          { name: "qBittorrent", url: "qbittorrent.org" }, { name: "PowerToys", url: "learn.microsoft.com/windows/powertoys" },
+          { name: "Bitwarden", url: "bitwarden.com" }, { name: "Audacity", url: "audacityteam.org" }
+        ]
+      },
+      {
+        category: "Games",
+        items: [
+          { name: "CRAZY GAMES", url: "crazygames.com" }, { name: "ANKERGAMES", url: "ankergames.net" },
+          { name: "FitGirl REPACKS", url: "fitgirl-repacks.site" }, { name: "GameBounty", url: "gamebounty.st" },
+          { name: "KRYO", url: "kryo.to" }, { name: "ZEIGAMES", url: "zeigames.com" },
+          { name: "GLOAD.TO", url: "gload.to" }, { name: "THE DARK GAMES", url: "the-dark-games.com" },
+          { name: "KaOsKrew", url: "kaoskrew.org" }, { name: "M4CKDOGE REPACKS", url: "m4ckdoge-repacks.site" },
+          { name: "KLISZA", url: "klisza.uk" }, { name: "THE GAMING EMPORIUM", url: "thegamingemporium.com" }
+        ]
+      },
+      {
+        category: "AI: Official Models",
+        items: [
+          "Google AI Studio", "Gemini", "Qwen Studio", "Chat Motif", "Inception", "Ai2 Playground",
+          "ChatGPT", "Microsoft Copilot", "MiMo Studio", "Z.ai", "Poolside AI", "MiniMax AI",
+          "Meta AI", "ArceeAI", "DeepSeek", "Sarvam", "Kimi", "Grok", "Solar Playground",
+          "Claude", "LongCat", "Mistral", "Mistral Studio", "Solar"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Local & Self-Hosting",
+        items: [
+          "Jan", "LibreChat", "LoLLMs", "Lemonade", "Unsloth", "Locally Uncensored", "Chatbox",
+          "Noi", "AnythingLLM", "Cherry Studio", "LobeHub", "LM Studio", "Open WebUI", "Msty",
+          "SillyTavern", "GPT4All", "LocalAI", "Can I Run AI Locally", "What Models?", "Leon",
+          "Ollama", "Sonar", "llama.cpp", "Petals", "Stability Matrix", "DiffusionBee", "ComfyUI",
+          "Makeayo", "Pinokio"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Image Generation",
+        items: [
+          "Genie", "Design Arena", "Arena Text to Image", "Arena Editing", "Qwen", "Wan AI Image",
+          "Interactive Scenes", "Bing Create", "MAI Playground", "Snapgen AI", "Mage", "Loras",
+          "AI Gallery", "Art Genie", "Reve Image", "Recraft", "Z-GEN TURBO", "ImageFree", "Freegen",
+          "AIGazou", "AIFreeForever", "OpenSourceGen", "Google Flow", "TheresAnAIForThat", "Vheer",
+          "Google AI Mode", "Gemini", "Dreamina", "ChatGPT Images", "Google AI Studio",
+          "Diffusers Image Outpaint", "Coze", "imgsys", "Meta AI", "ModelScope Images", "PhotoGPT",
+          "ERNIE (HF)", "LongCat AI", "Illusion Diffusion", "Perchance"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Video Generation",
+        items: [
+          "Arena", "ModelScope Video", "Qwen", "Eggnog", "PixVerse", "AIFreeVideo", "Google Flow",
+          "Dreamina", "Genmo", "Vibes", "Design Arena", "Pinokio", "Snapgen AI", "Wan AI",
+          "VBench", "Klipy"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Audio, Voice & TTS",
+        items: [
+          "Google Flow Music", "AI Jukebox", "MusicGPT", "WolframTones", "Pack Generator", "Eapy",
+          "Boomy", "AIVA", "ACE-Step 1.5", "MMAudio", "Mubert", "SOUNDRAW", "Treblo", "Suno",
+          "Stable Audio", "MusicFX", "MVSEP", "VocalRemover", "Splitter", "Ezstems",
+          "Ultimate Vocal Remover", "Audacity Effects", "MultiSong Leaderboard", "Mazmazika",
+          "Vocali.se", "Remove Vocals", "AllVoiceLab", "Voice Models", "Applio", "AnyVoiceLab",
+          "ElevenLabs", "KikiVoice", "SoundofText", "Google Speech Gen", "Chatterbox", "Kyutai TTS",
+          "TTS-WebUI", "Zyphra", "Kokoro-82M", "Fish Audio", "Speechma", "FakeYou", "Cartesia",
+          "LOVO", "Arena TTS", "VanillaVoice", "Ondoku", "AIVocal", "OpenAI.fm", "TTS Online",
+          "Moe TTS", "Audio.Z.AI", "LazyPy", "FreeTTS", "NaturalReaders", "AudioArena",
+          "Google Illuminate", "ElevenReader", "Paper2Audio", "ReadWise", "Hume", "Kokoro TTS"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Chatbots & Roleplay",
+        items: [
+          "Paper2Gal", "Learn About", "Learning Coach", "Exa", "Gemini Notebook", "Anki Export",
+          "Anara", "SciSpace", "Google AI Mode", "Sci-Bot", "Hyperspace", "Perplexity", "Alphaxiv",
+          "iAsk AI", "Onyx", "PrivateGPT", "DocsGPT", "Sakana Chat", "TextFX", "NeverWrite",
+          "Toolbaz", "Rytr", "Scinito", "Ask Brave", "Elicit", "SillyTavern", "AI Dungeon",
+          "Spellbound", "FictionLab", "Agnai", "KoboldAI Web", "PygmalionAI",
+          "Crossing the Uncanny Valley", "4thWall AI", "WyvernChat", "Miku", "KoboldAI",
+          "FlowGPT", "Perchance", "Verba", "TavernAI", "Sukino-Findings", "Lumiverse", "HammerAI",
+          "Apertus", "Together.ai", "NVIDIA NIM", "Tryingopen", "Lumo", "ChatWave", "AI Assistant",
+          "Woozlit", "ISH"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Agents, Prompts & Utilities",
+        items: [
+          "Hermes Agent", "OpenClaw", "Goose", "Civitai", "A Traveler's Guide to the Latent Space",
+          "IOPaint", "Prompy", "promptoMANIA", "sdg-link", "LocalModelsLinks", "SDTools",
+          "AI Horde", "ImagePromptGuru", "CLIP Interrogator", "MassiveMark", "AI API Tools",
+          "screenpipe", "tldraw computer", "Privatiser", "ChatGPT Exporter",
+          "LLM Model VRAM Calculator", "AI Price Compare", "LLM Pricing", "PricePerToken",
+          "promptfoo", "Prompt Engineering Guide", "Google Whitepaper", "LearnPrompting",
+          "OpenAI Guide", "Claude Prompts", "Gobble Bot", "Tensor Trust", "Gandalf",
+          "Jailbreak Listings", "InjectPrompt Companion", "ArtificialStudio", "GPT Demo",
+          "Google Labs", "Google Labs FX", "LLM Resources Hub", "Models.dev", "FutureTools",
+          "LLM Explorer", "Wiki LLM List", "LifeArchitect", "It's Better With AI"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: Benchmarks & ML",
+        items: [
+          "RankedAGI", "OpenLM Arena", "Epoch AI", "LM Council", "LLM Stats",
+          "Wolfram LLM Benchmarking Project", "OpenRouter", "Kaggle Benchmarks", "Context Arena",
+          "Artificial Analysis", "SEAL LLM Leaderboards", "Deep playground", "Hugging Face",
+          "ModelScope", "LLM Papers", "OpenML", "DeepSpeed", "MMDeploy", "AI / ML Learning",
+          "Nixified", "ML Resources", "ModelScope Finetuning", "SpeechMap.AI", "Vals AI",
+          "MathArena", "EQ-Bench", "ChessArena", "VoxelBench", "Simple Bench", "DesignArena",
+          "Open VLM Leaderboard", "DeepSWE", "Aider LLM Leaderboards", "SWEBench", "WebDev Arena"
+        ].map(n => ({ name: n }))
+      },
+      {
+        category: "AI: GitHub & Open Source",
+        items: [
+          "Awesome AI Web Search", "Vane", "tgpt", "ch.at", "Odysseus", "GPT4Free", "Colibri",
+          "TextGen", "KoboldCpp", "ROCm", "LLM-API-Key-Proxy", "llamafile", "Awesome Local LLM",
+          "Marinara Engine", "FramePack", "Amuse", "Shap-e", "Stable Dreamfusion", "threestudio",
+          "Tater AI", "ComfyUI-Zluda", "Fooocus", "SDNext", "Dione", "Sygil WebUI", "Invoke",
+          "biniou", "Easy Diffusion", "StableStudio", "Mochi Diffusion", "SD WebUI Forge", "Radiata",
+          "Awesome Nano Banana Pro Prompts", "Paper2GUI", "Generative AI for Beginners",
+          "SD Dynamic Prompts", "MusicGen", "Waveformer", "Bark", "Awesome AI Sound",
+          "Tortoise TTS", "Audio-WebUI", "GPT-SoVITS", "EmotiVoice", "VoiceCraft", "Audiblez",
+          "Ebook2Audiobook", "KittenTTS", "RVC V2", "sindresorhus's Awesome ChatGPT",
+          "Awesome ChatGPT", "Page Assist", "ChatGPT Box", "KeepChatGPT", "WhichLLM",
+          "ChatGPT DeMod", "Agent Reach", "Every ChatGPT GUI", "GPThemes", "LightSession",
+          "Heretic", "L1B3RT4S", "Prompt_Engineering", "The Big Prompt Library",
+          "Spiritual-Spell-Red-Teaming", "BlackFriday GPTs Prompts", "System Prompts Leaks",
+          "ChatGPT System Prompt", "LLMs Bullshit Benchmark", "IUMB", "Netron",
+          "ChatGPT-Next-Web", "Awesome Machine Learning", "Markdown Web Browser", "Awesome ML",
+          "Awesome LLM Resources"
+        ].map(n => ({ name: n }))
+      }
+    ];
+
+    let activeCategory = 'ALL';
+    let searchQuery = '';
+
+    const navEl = document.getElementById('categoryNav');
+    const containerEl = document.getElementById('directoryContainer');
+    const emptyEl = document.getElementById('emptyState');
+    const searchInput = document.getElementById('searchInput');
+    const resetBtn = document.getElementById('resetBtn');
+    const catSelect = document.getElementById('newSiteCat');
+
+    function updateStats() {
+      const total = DIRECTORY_DATA.reduce((sum, g) => sum + g.items.length, 0);
+      document.getElementById('totalCount').textContent = total;
+      document.getElementById('catCount').textContent = DIRECTORY_DATA.length;
+    }
+
+    function renderSidebar() {
+      catSelect.innerHTML = DIRECTORY_DATA.map(g => `<option value="${g.category}">${g.category}</option>`).join('');
+      const allBtn = `
+        <button onclick="selectCategory('ALL')" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition ${activeCategory === 'ALL' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200/60'}">
+          <span>All Resources</span>
+          <span class="ml-2 text-[11px] ${activeCategory === 'ALL' ? 'text-slate-300' : 'text-slate-400'}">${DIRECTORY_DATA.reduce((s, g) => s + g.items.length, 0)}</span>
+        </button>`;
+      const catBtns = DIRECTORY_DATA.map(g => `
+        <button onclick="selectCategory('${g.category}')" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition ${activeCategory === g.category ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200/60'}">
+          <span class="truncate">${g.category}</span>
+          <span class="ml-2 text-[11px] ${activeCategory === g.category ? 'text-slate-300' : 'text-slate-400'}">${g.items.length}</span>
+        </button>`).join('');
+      navEl.innerHTML = allBtn + catBtns;
+    }
+
+    function renderDirectory() {
+      const q = searchQuery.toLowerCase().trim();
+      let html = '';
+      let visibleSections = 0;
+
+      DIRECTORY_DATA.forEach(group => {
+        if (activeCategory !== 'ALL' && group.category !== activeCategory) return;
+
+        const filtered = group.items.filter(item => {
+          if (!q) return true;
+          return item.name.toLowerCase().includes(q) ||
+                 (item.url && item.url.toLowerCase().includes(q)) ||
+                 group.category.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) return;
+        visibleSections++;
+
+        const cards = filtered.map(item => {
+          const href = item.url ? `https://${item.url.replace(/^https?:\/\//, '')}` : `https://www.google.com/search?q=${encodeURIComponent(item.name)}`;
+          const subtitle = item.url ? item.url : 'Search Web →';
+          return `
+            <a href="${href}" target="_blank" rel="noopener noreferrer"
+               class="group bg-white border border-slate-200/90 hover:border-indigo-400 rounded-xl p-4 flex flex-col justify-between transition-all duration-150 hover:shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <span class="font-semibold text-sm text-slate-900 group-hover:text-indigo-600 transition line-clamp-1">${item.name}</span>
+                <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-indigo-500 shrink-0 mt-0.5 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              </div>
+              <span class="mt-2.5 text-xs text-slate-400 group-hover:text-slate-600 truncate block">${subtitle}</span>
+            </a>`;
+        }).join('');
+
+        html += `
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-slate-900 tracking-tight">${group.category}</h2>
+              <span class="text-xs font-medium text-slate-500 bg-slate-200/70 px-2.5 py-0.5 rounded-full">${filtered.length}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
+              ${cards}
+            </div>
+          </section>`;
+      });
+
+      containerEl.innerHTML = html;
+      emptyEl.classList.toggle('hidden', visibleSections > 0);
+      resetBtn.classList.toggle('hidden', activeCategory === 'ALL' && !q);
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderSidebar();
+      renderDirectory();
+      window.scrollTo({ top: 220, behavior: 'smooth' });
+    }
+
+    function clearSearch() {
+      searchQuery = '';
+      searchInput.value = '';
+      activeCategory = 'ALL';
+      renderSidebar();
+      renderDirectory();
+    }
+
+    function toggleModal(show) {
+      document.getElementById('submitModal').classList.toggle('hidden', !show);
+    }
+
+    function handleCustomAdd(e) {
+      e.preventDefault();
+      const name = document.getElementById('newSiteName').value.trim();
+      const url = document.getElementById('newSiteUrl').value.trim();
+      const cat = document.getElementById('newSiteCat').value;
+      const group = DIRECTORY_DATA.find(g => g.category === cat);
+      if (group && name) {
+        group.items.unshift({ name, ...(url ? { url } : {}) });
+        updateStats();
+        renderSidebar();
+        renderDirectory();
+      }
+      e.target.reset();
+      toggleModal(false);
+    }
+
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      renderDirectory();
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderDirectory();
+  </script>
+</body>
+</html>
